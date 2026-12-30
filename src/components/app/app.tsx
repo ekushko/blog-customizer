@@ -12,10 +12,11 @@ import type { CSSProperties } from 'react';
 import styles from './app.module.scss';
 
 export const App = (): React.JSX.Element => {
-  const [state, setState] = useState<ArticleStateType>(defaultArticleState);
+  const [appliedSettings, setAppliedSettings] =
+    useState<ArticleStateType>(defaultArticleState);
 
-  const onApply = (newState: ArticleStateType): void => {
-    setState(newState);
+  const onApply = (newAppliedSettings: ArticleStateType): void => {
+    setAppliedSettings(newAppliedSettings);
   };
 
   return (
@@ -23,15 +24,15 @@ export const App = (): React.JSX.Element => {
       className={clsx(styles.main)}
       style={
         {
-          '--font-family': state.fontFamilyOption.value,
-          '--font-size': state.fontSizeOption.value,
-          '--font-color': state.fontColor.value,
-          '--container-width': state.contentWidth.value,
-          '--bg-color': state.backgroundColor.value,
+          '--font-family': appliedSettings.fontFamilyOption.value,
+          '--font-size': appliedSettings.fontSizeOption.value,
+          '--font-color': appliedSettings.fontColor.value,
+          '--container-width': appliedSettings.contentWidth.value,
+          '--bg-color': appliedSettings.backgroundColor.value,
         } as CSSProperties
       }
     >
-      <ArticleParamsForm state={state} onApply={onApply} />
+      <ArticleParamsForm draftSettings={appliedSettings} onApply={onApply} />
       <Article />
     </main>
   );

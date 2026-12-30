@@ -21,71 +21,51 @@ import type { OptionType, ArticleStateType } from 'src/constants/articleProps';
 import styles from './ArticleParamsForm.module.scss';
 
 type ArticleParamsFormProps = {
-  state: ArticleStateType;
-  onApply: (state: ArticleStateType) => void;
+  draftSettings: ArticleStateType;
+  onApply: (draftSettings: ArticleStateType) => void;
 };
 
 export const ArticleParamsForm = (props: ArticleParamsFormProps): React.JSX.Element => {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
-  const [state, setState] = useState<ArticleStateType>(props.state);
+  const [draftSettings, setDraftSettings] = useState<ArticleStateType>(
+    props.draftSettings
+  );
 
   const handleClick = (): void => {
-    setIsOpen(!isOpen);
+    setIsSidebarOpen(!isSidebarOpen);
   };
 
-  const handleFontFamilyChange = (option: OptionType): void => {
-    setState({
-      ...state,
-      fontFamilyOption: option,
-    });
-  };
-
-  const handleFontSizeChange = (option: OptionType): void => {
-    setState({
-      ...state,
-      fontSizeOption: option,
-    });
-  };
-
-  const handleFontColorChange = (option: OptionType): void => {
-    setState({
-      ...state,
-      fontColor: option,
-    });
-  };
-
-  const handleBackgroundColorChange = (option: OptionType): void => {
-    setState({
-      ...state,
-      backgroundColor: option,
-    });
-  };
-
-  const handleContentWidthChange = (option: OptionType): void => {
-    setState({
-      ...state,
-      contentWidth: option,
+  const updateDraftSettings = (key: keyof ArticleStateType, value: OptionType): void => {
+    setDraftSettings({
+      ...draftSettings,
+      [key]: value,
     });
   };
 
   const handleReset = (): void => {
-    setState(defaultArticleState);
-    props.onApply(state);
+    setDraftSettings(defaultArticleState);
+    props.onApply(defaultArticleState);
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
-    props.onApply(state);
+    props.onApply(draftSettings);
     e.preventDefault();
   };
 
   const boxRef = useRef<HTMLDivElement>(null);
-  useOutsideClickClose({ isOpen: isOpen, rootRef: boxRef, onChange: setIsOpen });
+  useOutsideClickClose({
+    isOpen: isSidebarOpen,
+    rootRef: boxRef,
+    onChange: setIsSidebarOpen,
+  });
 
   return (
     <div ref={boxRef}>
-      <ArrowButton isOpen={isOpen} onClick={handleClick} />
-      <aside className={clsx(styles.container, { [styles.container_open]: isOpen })}>
+      <ArrowButton isOpen={isSidebarOpen} onClick={handleClick} />
+      <aside
+        className={clsx(styles.container, { [styles.container_open]: isSidebarOpen })}
+      >
         <form className={styles.form} onSubmit={handleSubmit}>
           <div className={styles.topContainer}>
             <Text size={31} weight={800} uppercase={true}>
@@ -96,34 +76,34 @@ export const ArticleParamsForm = (props: ArticleParamsFormProps): React.JSX.Elem
             <Select
               title={'Шрифт'}
               options={fontFamilyOptions}
-              selected={state.fontFamilyOption}
-              onChange={handleFontFamilyChange}
+              selected={draftSettings.fontFamilyOption}
+              onChange={(value) => updateDraftSettings('fontFamilyOption', value)}
             />
             <RadioGroup
               title={'Размер шрифта'}
               options={fontSizeOptions}
-              selected={state.fontSizeOption}
-              onChange={handleFontSizeChange}
+              selected={draftSettings.fontSizeOption}
+              onChange={(value) => updateDraftSettings('fontSizeOption', value)}
               name={'FontSize'}
             />
             <Select
               title={'Цвет шрифта'}
               options={fontColors}
-              selected={state.fontColor}
-              onChange={handleFontColorChange}
+              selected={draftSettings.fontColor}
+              onChange={(value) => updateDraftSettings('fontColor', value)}
             />
             <Separator />
             <Select
               title={'Цвет фона'}
               options={backgroundColors}
-              selected={state.backgroundColor}
-              onChange={handleBackgroundColorChange}
+              selected={draftSettings.backgroundColor}
+              onChange={(value) => updateDraftSettings('backgroundColor', value)}
             />
             <Select
               title={'Ширина контента'}
               options={contentWidthArr}
-              selected={state.contentWidth}
-              onChange={handleContentWidthChange}
+              selected={draftSettings.contentWidth}
+              onChange={(value) => updateDraftSettings('contentWidth', value)}
             />
           </div>
           <div className={styles.bottomContainer}>
